@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Uploader</title>
+  </head>
+
+  <body>
+    <h1>Node.js File Uploader</h1>
+    <form id="uploadForm" method="POST" enctype="multipart/form-data">
+      <input type="file" id="myFiles" accept="image/*" multiple required />
+      <button type="submit">Upload</button>
+    </form>
+    <h2>Uploaded Files</h2>
+    <ul id="uploadedFiles"></ul>
+    <script>
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const formData = new FormData();
+          const input = document.getElementById("myFiles");
+          for (const file of input.files) {
+            formData.append("files", file);
+          }
+          try {
+            const response = await fetch("/subdir/upload", {
+              method: "POST",
+              body: formData,
+            });
+            const data = await response.json();
+
+            const uploadedFilesList = document.getElementById("uploadedFiles");
+            uploadedFilesList.innerHTML = "";
+
+            if (!response.ok) {
+              const li = document.createElement("li");
+              li.textContent = data.message || "Upload failed";
+              uploadedFilesList.appendChild(li);
+              return;
+            }
+
+            data.files.forEach((file) => {
+              const li = document.createElement("li");
+              li.textContent = `Status: ${file.status}, Message: ${file.message}`;
+              uploadedFilesList.appendChild(li);
+            });
+          } catch (error) {
+            console.error("Error uploading files:", error);
+          }
+        });
+    </script>
+  </body>
+</html>
