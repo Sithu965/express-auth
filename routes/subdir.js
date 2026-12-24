@@ -3,7 +3,7 @@ const router = express.Router();
 const path = require("path");
 const fileUpload = require("express-fileupload");
 const uploadFiles = require("../controller/fileController");
-const validateFiles = require("../middleware/fileVerification");
+const validateFiles = require("../middleware/fileValidation");
 
 router.get("^/$|/index(.html)?", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "views", "subdir", "index.html"));
